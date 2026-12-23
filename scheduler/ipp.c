@@ -11002,6 +11002,27 @@ set_printer_defaults(
 	cupsdSetString(&printer->job_sheets[1], attr->values[1].string.text);
       else
 	cupsdSetString(&printer->job_sheets[1], "none");
+
+     /*
+      * A single value is also saved as a "job-sheets" option below, which new
+      * jobs use first.  Do the same for two values so an old one isn't used...
+      */
+
+      if (attr->num_values > 1)
+      {
+        if (strcmp(printer->job_sheets[0], "none") || strcmp(printer->job_sheets[1], "none"))
+        {
+          char	sheets[2 * IPP_MAX_NAME];
+					/* Start and end sheet names */
+
+          snprintf(sheets, sizeof(sheets), "%s,%s", printer->job_sheets[0], printer->job_sheets[1]);
+          printer->num_options = cupsAddOption("job-sheets", sheets, printer->num_options, &printer->options);
+        }
+        else
+        {
+          printer->num_options = cupsRemoveOption("job-sheets", printer->num_options, &printer->options);
+        }
+      }
     }
     else if (!strcmp(attr->name, "requesting-user-name-allowed"))
     {
