@@ -44,6 +44,8 @@
 	ATTR language attributes-natural-language en
 	ATTR uri printer-uri $scheme://$hostname:$port/printers/Test1
 	ATTR name requesting-user-name $user
+	GROUP job
+	ATTR collection job-sheets-col { MEMBER name job-sheets classified }
 
 	FILE ../examples/testfile.ps
 

@@ -509,6 +509,8 @@ cupsdContinueJob(cupsd_job_t *job)	/* I - Job */
   int			backroot;	/* Run backend as root? */
   int			pid;		/* Process ID of new filter process */
   int			banner_page;	/* 1 if banner page, 0 otherwise */
+  const char		*start_sheet,	/* Start sheet name */
+			*end_sheet;	/* End sheet name */
   int			raw_file;       /* 1 if file type is vnd.cups-raw */
   int			filterfds[2][2] = { { -1, -1 }, { -1, -1 } };
 					/* Pipes used between filters */
@@ -851,18 +853,19 @@ cupsdContinueJob(cupsd_job_t *job)	/* I - Job */
                 job->job_sheets->values[0].string.text,
                 job->job_sheets->values[1].string.text);
 
+  // The start sheet comes from job-sheets-col, if any, and the end sheet from job-sheets...
+  attr        = ippFindAttribute(job->attrs, "job-sheets", IPP_TAG_ZERO);
+  start_sheet = ippGetString(attr, 0, NULL);
+  end_sheet   = ippGetString(attr, 1, NULL);
+
+  if ((attr = ippFindAttribute(job->attrs, "job-sheets-col", IPP_TAG_BEGIN_COLLECTION)) != NULL)
+    start_sheet = ippGetString(ippFindAttribute(ippGetCollection(attr, 0), "job-sheets", IPP_TAG_ZERO), 0, NULL);
+
   if (job->printer->type & CUPS_PTYPE_REMOTE)
     banner_page = 0;
-  else if (job->job_sheets == NULL)
-    banner_page = 0;
-  else if (ippGetValueTag(job->job_sheets) == IPP_TAG_BEGIN_COLLECTION && job->current_file == 0)
+  else if (start_sheet && _cups_strcasecmp(start_sheet, "none") != 0 && job->current_file == 0)
     banner_page = 1;
-  else if (_cups_strcasecmp(job->job_sheets->values[0].string.text, "none") != 0 &&
-	   job->current_file == 0)
-    banner_page = 1;
-  else if (job->job_sheets->num_values > 1 &&
-	   _cups_strcasecmp(job->job_sheets->values[1].string.text, "none") != 0 &&
-	   job->current_file == (job->num_files - 1))
+  else if (end_sheet && _cups_strcasecmp(end_sheet, "none") != 0 && job->current_file == (job->num_files - 1))
     banner_page = 1;
   else
     banner_page = 0;
