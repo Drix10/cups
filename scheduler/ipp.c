@@ -10996,6 +10996,13 @@ set_printer_defaults(
       if (Classification)
         continue;
 
+     /*
+      * A single value is also saved as a "job-sheets" option below; remove the
+      * old one since it would override two new values...
+      */
+
+      printer->num_options = cupsRemoveOption("job-sheets", printer->num_options, &printer->options);
+
       cupsdSetString(&printer->job_sheets[0], attr->values[0].string.text);
 
       if (attr->num_values > 1)
