@@ -929,12 +929,31 @@ else
 			fail=`expr $fail + 1`
 		fi
 
+		# Add a job without a control file to job.cache, so that cupsd also
+		# reads the spool directory after loading the jobs listed before it.
+		echo "<Job 99999>" >>"$BASE/share/job.cache"
+
 		echo "    $runcups $VALGRIND ../scheduler/cupsd -c $BASE/cupsd.conf -f >>$BASE/log/debug_log 2>&1 &"
 		echo ""
 
 		$runcups $VALGRIND ../scheduler/cupsd -c $BASE/cupsd.conf -f >>$BASE/log/debug_log 2>&1 &
 
 		cupsd=$!
+
+		sleep 5
+
+		echo $ac_n "Verifying that jobs are only loaded once: $ac_c"
+		echo "    lpstat -W completed -o" >>$strfile
+		$runcups ../systemv/lpstat -W completed -o >"$BASE/after" 2>>$strfile
+		cat "$BASE/after" >>$strfile
+		if test -s "$BASE/after" -a -z "`uniq -d "$BASE/after"`"; then
+			echo "PASS"
+			echo "    PASSED" >>$strfile
+		else
+			echo "FAIL (jobs missing or loaded twice)"
+			echo "    FAILED (jobs missing or loaded twice)" >>$strfile
+			fail=`expr $fail + 1`
+		fi
 
 		echo $ac_n "Waiting for job history to expire: $ac_c"
 		echo "" >>$strfile
@@ -1121,8 +1140,8 @@ fi
 
 # Error log messages
 count=`$GREP '^E ' $BASE/log/error_log | $GREP -v 'Unknown default SystemGroup' | wc -l | awk '{print $1}'`
-if test $count != 32; then
-	echo "FAIL: $count error messages, expected 32."
+if test $count != 33; then
+	echo "FAIL: $count error messages, expected 33."
 	$GREP '^E ' $BASE/log/error_log
 	echo "    <p>FAIL: $count error messages, expected 33.</p>" >>$strfile
 	echo "    <pre>" >>$strfile

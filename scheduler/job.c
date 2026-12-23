@@ -4740,6 +4740,13 @@ load_request_root(void)
     if (strlen(dent->filename) >= 6 && dent->filename[0] == 'c')
     {
      /*
+      * Skip jobs that were already loaded from the job.cache file...
+      */
+
+      if (cupsdFindJob(atoi(dent->filename + 1)))
+        continue;
+
+     /*
       * Allocate memory for the job...
       */
 
