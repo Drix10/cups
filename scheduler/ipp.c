@@ -10672,7 +10672,7 @@ set_job_attrs(cupsd_client_t  *con,	/* I - Client connection */
       }
 
       cupsdLogJob(job, CUPSD_LOG_DEBUG, "Setting job-hold-until to %s", when);
-      cupsdSetJobHoldUntil(job, when, 0);
+      cupsdSetJobHoldUntil(job, when, 1);
 
       if (!strcmp(when, "no-hold"))
       {
