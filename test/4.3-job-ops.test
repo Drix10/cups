@@ -299,7 +299,7 @@
 
 	GROUP job
 	ATTR keyword PageSize Letter
-	ATTR keyword media na_letter_8.5x11in
+	ATTR keyword media na_letter_8.5x11in,Upper
 
 	# What statuses are OK?
 	STATUS successful-ok

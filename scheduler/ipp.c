@@ -1611,7 +1611,12 @@ add_job(cupsd_client_t  *con,		/* I - Client connection */
 	  }
 	  else if (!strcmp(name, "media"))
 	  {
-	    if ((value_tag != IPP_TAG_NAME && value_tag != IPP_TAG_NAMELANG && value_tag != IPP_TAG_KEYWORD) || count != 1 || !pagesize)
+	   /*
+	    * Don't require a matching page size, "media" can also name media sources
+	    * and types, and classes and queues without a PPD have no page sizes...
+	    */
+
+	    if (value_tag != IPP_TAG_NAME && value_tag != IPP_TAG_NAMELANG && value_tag != IPP_TAG_KEYWORD)
 	    {
 	      send_ipp_status(con, IPP_STATUS_OK_IGNORED_OR_SUBSTITUTED, _("Unsupported '%s' value."), name);
 	      job_attr = ippCopyAttribute(con->response, attr, /*quickcopy*/0);
